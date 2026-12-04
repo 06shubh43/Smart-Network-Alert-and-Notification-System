@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Smart Network Alert System{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card bg-secondary bg-opacity-10 border-secondary h-100 p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small text-uppercase fw-semibold">Total Devices</div>
+                    <div class="fs-2 fw-bold text-light mt-1">{{ stats.total_devices or 0 }}</div>
+                </div>
+                <div class="p-3 rounded bg-info bg-opacity-20 text-info">
+                    <i class="bi bi-hdd-network fs-3"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="card bg-secondary bg-opacity-10 border-success border-opacity-50 h-100 p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-success small text-uppercase fw-semibold">Online</div>
+                    <div class="fs-2 fw-bold text-success mt-1">{{ stats.online_devices or 0 }}</div>
+                </div>
+                <div class="p-3 rounded bg-success bg-opacity-20 text-success">
+                    <i class="bi bi-check-circle-fill fs-3"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="card bg-secondary bg-opacity-10 border-danger border-opacity-50 h-100 p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-danger small text-uppercase fw-semibold">Offline / Failed</div>
+                    <div class="fs-2 fw-bold text-danger mt-1">{{ stats.offline_devices or 0 }}</div>
+                </div>
+                <div class="p-3 rounded bg-danger bg-opacity-20 text-danger">
+                    <i class="bi bi-exclamation-triangle-fill fs-3"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="card bg-secondary bg-opacity-10 border-primary border-opacity-50 h-100 p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-primary small text-uppercase fw-semibold">Network Uptime</div>
+                    <div class="fs-2 fw-bold text-primary mt-1">{{ uptime_pct }}%</div>
+                </div>
+                <div class="p-3 rounded bg-primary bg-opacity-20 text-primary">
+                    <i class="bi bi-activity fs-3"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card bg-dark border-secondary shadow-sm">
+            <div class="card-header bg-black border-secondary d-flex justify-content-between align-items-center py-3">
+                <h5 class="mb-0 text-light fw-bold">
+                    <i class="bi bi-broadcast me-2 text-info"></i>Device Status
+                </h5>
+                <span class="badge bg-secondary">Real-time ICMP / Socket</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-dark table-hover mb-0 align-middle">
+                    <thead class="table-black border-secondary text-muted small text-uppercase">
+                        <tr>
+                            <th>Device</th>
+                            <th>IP Address</th>
+                            <th>Type</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Latency</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in devices %}
+                        <tr>
+                            <td class="fw-semibold text-light">{{ d.name }}</td>
+                            <td><code>{{ d.ip_address }}</code></td>
+                            <td><span class="badge bg-secondary bg-opacity-50">{{ d.device_type }}</span></td>
+                            <td class="text-muted small">{{ d.location }}</td>
+                            <td>
+                                {% if d.status == 'ONLINE' %}
+                                    <span class="badge bg-success"><i class="bi bi-circle-fill me-1 small"></i> ONLINE</span>
+                                {% elif d.status == 'OFFLINE' %}
+                                    <span class="badge bg-danger"><i class="bi bi-exclamation-circle-fill me-1 small"></i> OFFLINE</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">CHECKING</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if d.latency_ms %}
+                                    <span class="text-info fw-bold">{{ d.latency_ms }} ms</span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <button class="btn btn-outline-info btn-sm btn-ping" data-id="{{ d.id }}">
+                                    <i class="bi bi-arrow-repeat"></i> Ping
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card bg-dark border-secondary shadow-sm mb-4">
+            <div class="card-header bg-black border-secondary py-3">
+                <h5 class="mb-0 text-light fw-bold">
+                    <i class="bi bi-bell-fill me-2 text-warning"></i>Recent Alerts
+                </h5>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for a in recent_alerts %}
+                <div class="list-group-item bg-dark border-secondary text-light p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong class="{% if a.alert_type == 'FAILURE' %}text-danger{% else %}text-success{% endif %}">
+                            {{ a.title }}
+                        </strong>
+                        <small class="text-muted">{{ a.created_at.strftime('%I:%M %p') if a.created_at and a.created_at.strftime is defined else a.created_at }}</small>
+                    </div>
+                    <p class="small text-muted mb-0">{{ a.message }}</p>
+                </div>
+                {% else %}
+                <div class="p-3 text-muted text-center small">No recent alerts recorded.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card bg-dark border-secondary shadow-sm">
+            <div class="card-header bg-black border-secondary py-3">
+                <h5 class="mb-0 text-light fw-bold">
+                    <i class="bi bi-list-check me-2 text-primary"></i>Recent Network Events
+                </h5>
+            </div>
+            <div class="list-group list-group-flush small">
+                {% for e in recent_events %}
+                <div class="list-group-item bg-dark border-secondary text-light py-2">
+                    <span class="badge bg-secondary me-2">{{ e.event_type }}</span>
+                    <strong>{{ e.device_name }}</strong>: {{ e.description }}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

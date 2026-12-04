@@ -1,0 +1,7 @@
+{
+  "name": "Smart Network Alert and Notification System",
+  "description": "A real-time network monitoring and alert system that detects device availability, connection failures, latency spikes, and logs network events with instant notifications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

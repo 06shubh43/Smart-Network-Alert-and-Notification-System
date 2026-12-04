@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Monitoring History & Logs - Smart Network Alert System{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h3 class="fw-bold mb-0 text-light">Monitoring History & Event Logs</h3>
+    <p class="text-muted small mb-0">Detailed chronological audit trail of all periodic availability probes.</p>
+</div>
+
+<div class="card bg-dark border-secondary shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-dark table-hover mb-0 align-middle small">
+            <thead class="table-black border-secondary text-muted text-uppercase">
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Device Name</th>
+                    <th>IP Address</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Response Time</th>
+                    <th>Failure Time</th>
+                    <th>Recovery Time</th>
+                    <th>Total Downtime</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.timestamp.strftime('%Y-%m-%d %I:%M:%S %p') if log.timestamp and log.timestamp.strftime is defined else log.timestamp }}</td>
+                    <td class="fw-bold">{{ log.device_name }}</td>
+                    <td><code>{{ log.ip_address }}</code></td>
+                    <td><span class="badge bg-secondary">{{ log.device_type or 'Node' }}</span></td>
+                    <td>
+                        {% if log.status == 'ONLINE' %}
+                            <span class="badge bg-success">ONLINE</span>
+                        {% else %}
+                            <span class="badge bg-danger">OFFLINE</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ log.latency_ms ~ ' ms' if log.latency_ms else '-' }}</td>
+                    <td>{{ log.failure_time.strftime('%I:%M:%S %p') if log.failure_time and log.failure_time.strftime is defined else (log.failure_time or '-') }}</td>
+                    <td>{{ log.recovery_time.strftime('%I:%M:%S %p') if log.recovery_time and log.recovery_time.strftime is defined else (log.recovery_time or '-') }}</td>
+                    <td>
+                        {% if log.downtime_formatted %}
+                            <span class="badge bg-warning text-dark">{{ log.downtime_formatted }}</span>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

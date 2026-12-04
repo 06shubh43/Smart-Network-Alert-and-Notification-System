@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Alerts & Notifications - Smart Network Alert System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0 text-light">Real-Time Alert Feed</h3>
+        <p class="text-muted small mb-0">Live audit log of connection breaks, downtime records, and recoveries.</p>
+    </div>
+    <form action="/alerts/clear" method="POST">
+        <button type="submit" class="btn btn-outline-secondary btn-sm" onclick="return confirm('Purge acknowledged alerts?');">
+            <i class="bi bi-check-all me-1"></i> Clear Acknowledged
+        </button>
+    </form>
+</div>
+
+<div class="row g-3">
+    {% for a in alerts %}
+    <div class="col-12">
+        <div class="card bg-dark border-secondary p-3 {% if not a.is_acknowledged %}border-start-4 {% if a.alert_type=='FAILURE' %}border-start-danger{% else %}border-start-success{% endif %}{% endif %}">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="{% if a.alert_type == 'FAILURE' %}text-danger{% else %}text-success{% endif %} mb-1">
+                        {{ a.title }}
+                    </h5>
+                    <p class="mb-1 text-light">{{ a.message }}</p>
+                    <div class="text-muted small">
+                        <span><i class="bi bi-hdd-network me-1"></i> IP: <code>{{ a.ip_address }}</code></span>
+                        {% if a.downtime_formatted %}
+                            <span class="ms-3"><i class="bi bi-stopwatch me-1"></i> Downtime: <strong>{{ a.downtime_formatted }}</strong></span>
+                        {% endif %}
+                        <span class="ms-3"><i class="bi bi-clock me-1"></i> {{ a.created_at.strftime('%Y-%m-%d %I:%M:%S %p') if a.created_at and a.created_at.strftime is defined else a.created_at }}</span>
+                    </div>
+                </div>
+                <div>
+                    {% if not a.is_acknowledged %}
+                    <form action="/alerts/acknowledge/{{ a.id }}" method="POST">
+                        <button class="btn btn-sm btn-outline-info">Acknowledge</button>
+                    </form>
+                    {% else %}
+                    <span class="badge bg-secondary">Acknowledged</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12 text-center py-5 text-muted">
+        <i class="bi bi-bell-slash fs-1 d-block mb-2"></i>
+        No alerts found. All systems operating normally.
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

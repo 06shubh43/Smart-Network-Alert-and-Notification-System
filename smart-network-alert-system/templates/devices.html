@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Device Management - Smart Network Alert System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h3 class="fw-bold mb-0 text-light">Device Management</h3>
+        <p class="text-muted small mb-0">Configure, probe, and manage network hosts and hardware.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/devices" class="btn btn-outline-secondary btn-sm {% if not filter %}active{% endif %}">All</a>
+        <a href="/devices?status=ONLINE" class="btn btn-outline-success btn-sm {% if filter=='ONLINE' %}active{% endif %}">Online Only</a>
+        <a href="/devices?status=OFFLINE" class="btn btn-outline-danger btn-sm {% if filter=='OFFLINE' %}active{% endif %}">Offline Only</a>
+        <a href="/devices/add" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Add Device</a>
+    </div>
+</div>
+
+<div class="card bg-dark border-secondary shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover mb-0 align-middle">
+                <thead class="table-black border-secondary text-muted small text-uppercase">
+                    <tr>
+                        <th>ID</th>
+                        <th>Device Name</th>
+                        <th>IP Address</th>
+                        <th>Type</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Latency</th>
+                        <th>Failures</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in devices %}
+                    <tr>
+                        <td>#{{ d.id }}</td>
+                        <td class="fw-bold">{{ d.name }}</td>
+                        <td><code>{{ d.ip_address }}</code></td>
+                        <td><span class="badge bg-secondary">{{ d.device_type }}</span></td>
+                        <td>{{ d.location }}</td>
+                        <td>
+                            {% if d.status == 'ONLINE' %}
+                                <span class="badge bg-success">ONLINE</span>
+                            {% elif d.status == 'OFFLINE' %}
+                                <span class="badge bg-danger">OFFLINE</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">CHECKING</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ d.latency_ms ~ ' ms' if d.latency_ms else '-' }}</td>
+                        <td><span class="badge bg-dark border border-secondary">{{ d.failure_count }}</span></td>
+                        <td class="text-end">
+                            <form action="/devices/delete/{{ d.id }}" method="POST" class="d-inline" onsubmit="return confirm('Delete device {{ d.name }}?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

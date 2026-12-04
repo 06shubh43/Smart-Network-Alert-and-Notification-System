@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Network Alert and Notification System</title>
+    <meta name="description" content="A real-time network monitoring and alert system that detects device availability, connection failures, latency spikes, and logs network events with instant notifications." />
+    <meta property="og:title" content="Smart Network Alert and Notification System" />
+    <meta property="og:description" content="A real-time network monitoring and alert system that detects device availability, connection failures, latency spikes, and logs network events with instant notifications." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-slate-950 text-slate-100 antialiased selection:bg-cyan-500 selection:text-white">
+    <script>
+      // If user opened with VS Code Live Server (port 5500), automatically redirect to Flask (port 5000)
+      if (window.location.port === '5500') {
+        window.location.href = 'http://127.0.0.1:5000';
+      }
+    </script>
+    <noscript>
+      <div style="padding: 20px; text-align: center; color: white; background: #0f172a; font-family: sans-serif;">
+        <h2>Smart Network Alert and Notification System</h2>
+        <p>Please open <a href="http://127.0.0.1:5000" style="color: #38bdf8;">http://127.0.0.1:5000</a> to view the active application.</p>
+      </div>
+    </noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
